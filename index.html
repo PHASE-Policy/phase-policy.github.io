@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHASE: History-Aware Perception for Memory-Dependent Robot Manipulation</title>
+  <meta name="description" content="PHASE treats memory as a context of perception: a lightweight cached history readout modulates a visual policy's native visual tokens without modifying the host architecture." />
+  <meta property="og:title" content="PHASE: History-Aware Perception for Memory-Dependent Robot Manipulation" />
+  <meta property="og:description" content="The same view, seen with history. One lightweight interface gives memory to visuomotor policies, VLAs, and world action models." />
+  <meta property="og:image" content="https://phase-policy.github.io/assets/img/poster.jpg" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/emblem.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FCFBF9;
+      --band: #F5F2EC;
+      --surface: #FFFFFF;
+      --ink: #1F2329;
+      --body: #3B4048;
+      --muted: #6C727D;
+      --accent: #E4572E;
+      --accent-dark: #C8441F;
+      --accent-soft: #FDF0EB;
+      --blue: #3E6AA8;
+      --blue-soft: #EEF3FA;
+      --border: #E6E1D7;
+      --border-strong: #D5CFC3;
+      --shadow-sm: 0 1px 2px rgba(31, 35, 41, 0.04), 0 4px 14px rgba(31, 35, 41, 0.04);
+      --shadow-md: 0 4px 20px rgba(31, 35, 41, 0.07);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--body);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Sticky Editorial Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(252, 251, 249, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0.72rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand svg { width: 26px; height: 26px; flex-shrink: 0; }
+    .brand-word {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.38rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+    .brand-word .dot { color: var(--accent); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.35rem;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .nav-links a {
+      color: var(--muted);
+      transition: color 0.15s ease;
+    }
+    .nav-links a:hover {
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    /* Layout Helpers */
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+    .wrap.narrow { max-width: 860px; }
+
+    .band {
+      padding: 4rem 0;
+    }
+    .band.alt {
+      background: var(--band);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.55rem;
+    }
+
+    h2 {
+      font-family: var(--serif);
+      font-size: clamp(1.65rem, 3vw, 2.15rem);
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      line-height: 1.22;
+      margin: 0 0 0.75rem;
+    }
+
+    .section-lead {
+      font-size: 1.02rem;
+      color: var(--muted);
+      max-width: 740px;
+      margin: 0 0 2rem;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 3.5rem 0 2.75rem;
+      text-align: center;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      border: 1px solid rgba(228, 87, 46, 0.22);
+      padding: 0.28rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 1.2rem;
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4.1vw, 3.05rem);
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: -0.025em;
+      line-height: 1.14;
+      max-width: 920px;
+      margin: 0 auto 1.35rem;
+    }
+
+    .hero-sub {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(1.1rem, 2vw, 1.32rem);
+      color: var(--muted);
+      max-width: 720px;
+      margin: -0.5rem auto 1.6rem;
+    }
+
+    .authors {
+      max-width: 880px;
+      margin: 0 auto 0.65rem;
+      font-size: 1rem;
+      line-height: 1.9;
+      color: var(--ink);
+    }
+    .author {
+      display: inline-block;
+      margin: 0 0.48rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .author sup {
+      font-size: 0.72em;
+      color: var(--muted);
+      margin-left: 1px;
+    }
+
+    .affiliations {
+      max-width: 860px;
+      margin: 0 auto 0.35rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+    .affiliations span {
+      display: inline-block;
+      margin: 0 0.72rem;
+      white-space: nowrap;
+    }
+    .affiliations sup {
+      color: var(--accent);
+      font-weight: 600;
+      margin-right: 2px;
+    }
+
+    .author-notes {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 0 0 1.7rem;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 2.3rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.48rem;
+      padding: 0.58rem 1.18rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(31, 35, 41, 0.04);
+      transition: all 0.16s ease;
+      cursor: pointer;
+    }
+    .btn:hover {
+      border-color: var(--ink);
+      transform: translateY(-1px);
+      text-decoration: none;
+    }
+    .btn.primary {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+    .btn.primary:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .btn.soon {
+      color: var(--muted);
+      background: var(--band);
+      border-style: dashed;
+      cursor: default;
+    }
+    .btn.soon:hover {
+      transform: none;
+      border-color: var(--border-strong);
+    }
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* Hero Teaser & Overview Video */
+    .teaser-stage {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1rem 1rem 0.9rem;
+      box-shadow: var(--shadow-md);
+      max-width: 1020px;
+      margin: 0 auto;
+      text-align: left;
+    }
+    .teaser-stage img {
+      width: 100%;
+      display: block;
+      border-radius: 8px;
+      cursor: zoom-in;
+    }
+    .teaser-cap {
+      margin-top: 0.78rem;
+      padding: 0 0.25rem;
+      font-size: 0.87rem;
+      color: var(--muted);
+      line-height: 1.58;
+    }
+    .teaser-cap strong { color: var(--ink); }
+
+    .video-stage {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 0.75rem;
+      box-shadow: var(--shadow-md);
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .video-stage video {
+      width: 100%;
+      display: block;
+      border-radius: 10px;
+      background: #141619;
+    }
+    .video-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.7rem 0.35rem 0.2rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+      text-align: left;
+    }
+    .video-caption strong { color: var(--ink); }
+
+    /* Real-Robot Theater */
+    .task-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 1.35rem;
+    }
+    .task-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.58rem 1.05rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--body);
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .task-tab:hover { border-color: var(--ink); color: var(--ink); }
+    .task-tab.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+    .task-tab .tab-score {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+    .task-tab.active .tab-score {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .theater-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .theater-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .theater-title {
+      font-family: var(--serif);
+      font-size: 1.45rem;
+      font-weight: 500;
+      color: var(--ink);
+      margin: 0 0 0.25rem;
+    }
+    .theater-cue {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin: 0;
+    }
+    .theater-cue em {
+      color: var(--accent-dark);
+      font-style: italic;
+      font-weight: 500;
+    }
+
+    .theater-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .mini-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .mini-btn[data-toggle-play] { min-width: 104px; }
+    .mini-btn:hover { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+    .pair-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+    .pair-grid.single {
+      grid-template-columns: 1fr;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .clip-box {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .clip-box.in-same-view {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(228, 87, 46, 0.16);
+    }
+    .clip-box.in-same-view .same-tag {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+    .clip-media {
+      position: relative;
+      background: #141619;
+    }
+    .clip-media video {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+    .speed-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.52rem;
+      border-radius: 6px;
+      background: rgba(31, 35, 41, 0.78);
+      color: #FFFFFF;
+      backdrop-filter: blur(4px);
+    }
+    .policy-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      background: rgba(228, 87, 46, 0.92);
+      color: #FFFFFF;
+    }
+    .clip-meta {
+      padding: 0.75rem 0.95rem;
+    }
+    .clip-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 0.25rem;
+    }
+    .clip-steps {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .clip-steps .same-tag {
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      font-weight: 600;
+      padding: 0.08rem 0.42rem;
+      border-radius: 4px;
+    }
+
+    .task-panel { display: none; }
+    .task-panel.active { display: block; }
+
+    /* Compact Scoreboard inside Real Robot Band */
+    .scoreboard {
+      margin-top: 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.75rem;
+    }
+    .score-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem 1rem;
+    }
+    .score-card.avg {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+    .score-card-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 0.65rem;
+    }
+    .score-card.avg .score-card-title { color: rgba(255,255,255,0.88); }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 74px 1fr 36px;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.74rem;
+      margin-bottom: 0.38rem;
+    }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-row.ours { font-weight: 700; color: var(--accent-dark); }
+    .score-card.avg .bar-row { color: rgba(255,255,255,0.72); }
+    .score-card.avg .bar-row.ours { color: #FF8C69; }
+    .bar-track {
+      height: 7px;
+      background: var(--band);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .score-card.avg .bar-track { background: rgba(255,255,255,0.14); }
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: #B8BFC9;
+    }
+    .bar-fill.mem { background: #7D9AC4; }
+    .bar-fill.ours { background: var(--accent); }
+    .bar-num {
+      font-family: var(--mono);
+      text-align: right;
+      font-size: 0.72rem;
+    }
+
+    /* Method 3-Pillar Grid */
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+    .pillar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.3rem;
+    }
+    .pillar-num {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+    .pillar h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0 0 0.45rem;
+    }
+    .pillar p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.58;
+    }
+
+    /* Figures */
+    .fig-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.15rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .fig-card img {
+      width: 100%;
+      display: block;
+      border-radius: 6px;
+      cursor: zoom-in;
+    }
+    .fig-cap {
+      margin-top: 0.85rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.58;
+    }
+    .fig-cap strong { color: var(--ink); }
+
+    /* Five-Host RMBench Comparison */
+    .host-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.4rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.5rem;
+    }
+    .host-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .host-header h3 {
+      margin: 0;
+      font-size: 1.02rem;
+      color: var(--ink);
+    }
+    .legend {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .swatch { width: 10px; height: 10px; border-radius: 99px; display: inline-block; }
+
+    .host-row {
+      display: grid;
+      grid-template-columns: 160px 82px 1fr 122px;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.62rem 0;
+      border-top: 1px solid var(--border);
+    }
+    .host-row:first-of-type { border-top: none; }
+    .host-name { font-weight: 600; color: var(--ink); font-size: 0.9rem; }
+    .host-family {
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      color: var(--muted);
+      background: var(--band);
+      padding: 0.14rem 0.45rem;
+      border-radius: 5px;
+      text-align: center;
+    }
+    .dumbbell {
+      position: relative;
+      height: 22px;
+      display: flex;
+      align-items: center;
+    }
+    .dumbbell-rail {
+      width: 100%;
+      height: 4px;
+      background: #ECE7DE;
+      border-radius: 99px;
+      position: relative;
+    }
+    .dumbbell-span {
+      position: absolute;
+      top: 0;
+      height: 4px;
+      background: rgba(228, 87, 46, 0.38);
+      border-radius: 99px;
+    }
+    .dot-host, .dot-phase {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+    }
+    .dot-host {
+      width: 10px;
+      height: 10px;
+      background: #9BA3AE;
+      border: 2px solid #FFFFFF;
+    }
+    .dot-phase {
+      width: 13px;
+      height: 13px;
+      background: var(--accent);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 2px rgba(228, 87, 46, 0.22);
+    }
+    .host-nums {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .host-nums .from { color: var(--muted); }
+    .host-nums .to { color: var(--accent-dark); font-weight: 700; }
+
+    /* Two-column Evidence Cards */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.15rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem 1.4rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-card h3 {
+      font-size: 1.02rem;
+      color: var(--ink);
+      margin: 0 0 0.35rem;
+    }
+    .stat-card p {
+      font-size: 0.87rem;
+      color: var(--muted);
+      margin: 0 0 1rem;
+    }
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+    .mini-table th {
+      text-align: left;
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.42rem 0.5rem;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    .mini-table td {
+      padding: 0.48rem 0.5rem;
+      border-bottom: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+    .mini-table tr:last-child td { border-bottom: none; }
+    .mini-table tr.ours-row td {
+      background: var(--accent-soft);
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .mini-table .num { text-align: right; font-family: var(--mono); }
+    .delta-pill {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent-dark);
+      background: #FFFFFF;
+      padding: 0.08rem 0.38rem;
+      border-radius: 5px;
+      margin-left: 0.35rem;
+    }
+
+    /* Details / Expandable Rollout Strip */
+    details.rollout-details {
+      margin-top: 1.35rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1.15rem;
+    }
+    details.rollout-details summary {
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.rollout-details summary::-webkit-details-marker { display: none; }
+    details.rollout-details summary::after {
+      content: "+";
+      font-family: var(--mono);
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+    details.rollout-details[open] summary::after { content: "−"; }
+    details.rollout-details img {
+      width: 100%;
+      margin-top: 0.9rem;
+      border-radius: 6px;
+      cursor: zoom-in;
+    }
+
+    /* BibTeX */
+    .bib-box {
+      position: relative;
+      background: #1B1E24;
+      color: #E7E9EE;
+      border-radius: 12px;
+      padding: 1.25rem 1.4rem;
+      overflow-x: auto;
+    }
+    .bib-box pre {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.65;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 0.85rem;
+      right: 0.85rem;
+      padding: 0.34rem 0.78rem;
+      border-radius: 7px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08);
+      color: #FFFFFF;
+      font-family: var(--sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .copy-btn:hover { background: var(--accent); border-color: var(--accent); }
+
+    /* Footer */
+    footer {
+      padding: 2.2rem 1.5rem 2.8rem;
+      text-align: center;
+      font-size: 0.83rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(20, 22, 25, 0.86);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      background: #FFFFFF;
+      border-radius: 10px;
+      padding: 0.5rem;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .pillars, .two-col { grid-template-columns: 1fr; }
+      .scoreboard { grid-template-columns: repeat(2, 1fr); }
+      .score-card.avg { grid-column: 1 / -1; }
+    }
+    @media (max-width: 680px) {
+      .nav-links { display: none; }
+      .pair-grid { grid-template-columns: 1fr; }
+      .host-row { grid-template-columns: 120px 1fr 105px; }
+      .host-family { display: none; }
+      .scoreboard { grid-template-columns: 1fr; }
+      .band { padding: 2.9rem 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#">
+        <svg viewBox="60 25 270 350" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M 122 350 L 122 50 L 157 52 L 190 57 L 221 66 L 247 78 L 267 92 L 282 108 L 289 125 L 289 143 L 282 160 L 267 176 L 247 190 L 221 202 L 190 211 L 157 216 L 122 218" fill="none" stroke="#C8CCD2" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="122" cy="350" r="14" fill="#C9CDD3"/>
+          <circle cx="122" cy="180" r="16" fill="#CBC4C7"/>
+          <circle cx="247" cy="78" r="18" fill="#D49E91"/>
+          <circle cx="289" cy="134" r="20" fill="#D88B77"/>
+          <circle cx="221" cy="202" r="21" fill="#DF6F4F"/>
+          <circle cx="122" cy="218" r="36" fill="none" stroke="#E4572E" stroke-width="10"/>
+          <circle cx="122" cy="218" r="22" fill="#E4572E"/>
+        </svg>
+        <span class="brand-word">phase<span class="dot">.</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#video">Video</a>
+        <a href="#real-robot">Real Robot</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#bibtex">BibTeX</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-kicker">History-Aware Perception</div>
+      <h1>PHASE: History-Aware Perception for Memory-Dependent Robot Manipulation</h1>
+      <p class="hero-sub">The same view, seen with history — turning memory into a plug-in context of perception for any visual policy.</p>
+
+      <div class="authors">
+        <span class="author">Zhiwei Yang<sup>1,2,3,*</sup></span>
+        <span class="author">Qingda Hu<sup>1,3,*</sup></span>
+        <span class="author">Wanruo Zhang<sup>4,*</sup></span>
+        <span class="author">Bingqian Wu<sup>2,5</sup></span>
+        <span class="author">Shanshuai Yuan<sup>1,3</sup></span>
+        <span class="author">Hanwen Huang<sup>1,3</sup></span>
+        <span class="author">Bobin Niu<sup>1,3</sup></span>
+        <span class="author">Zihan Li<sup>1</sup></span>
+        <span class="author">Moyang Liu<sup>3,6</sup></span>
+        <span class="author">Ziwei He<sup>2</sup></span>
+        <span class="author">Jieru Zhao<sup>4</sup></span>
+        <span class="author">Wenchao Ding<sup>1,3,&dagger;</sup></span>
+      </div>
+
+      <div class="affiliations">
+        <span><sup>1</sup>Fudan University</span>
+        <span><sup>2</sup>Shanghai Innovation Institute</span>
+        <span><sup>3</sup>Tars Robotics</span>
+        <span><sup>4</sup>Shanghai Jiao Tong University</span>
+        <span><sup>5</sup>Westlake University</span>
+        <span><sup>6</sup>Beihang University</span>
+      </div>
+      <p class="author-notes"><sup>*</sup>Equal contribution &nbsp;&middot;&nbsp; <sup>&dagger;</sup>Corresponding author</p>
+
+      <div class="actions">
+        <a class="btn primary" href="#video">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          Watch Video
+        </a>
+        <span class="btn soon" title="arXiv link will be added shortly">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          arXiv (Coming Soon)
+        </span>
+        <a class="btn" href="https://github.com/PHASE-Policy/PHASE" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-2.02c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          Code (Coming Soon)
+        </a>
+        <a class="btn" href="#bibtex">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          BibTeX
+        </a>
+      </div>
+
+      <!-- Hero Teaser Figure -->
+      <div class="teaser-stage">
+        <img src="assets/img/teaser.png" alt="PHASE overview: history-conditioned visual modulation across five hosts and three regimes" class="zoomable" />
+        <div class="teaser-cap">
+          <strong>History-conditioned visual modulation.</strong>
+          Inspired by one-shot perceptual learning in humans, <strong>PHASE</strong> adds a lightweight residual read from a frozen, cached history directly to the visual tokens of the current view &mdash; leaving the host architecture untouched and lifting visuomotor policies, VLAs, and world action models across memory-dependent manipulation, standard RoboTwin&nbsp;2.0 tasks, real-robot deployment, and RGB-only in-context imitation. (Click figure to enlarge.)
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Narrated Overview Video -->
+  <section id="video" class="band alt">
+    <div class="wrap">
+      <div class="kicker">Overview Video</div>
+      <h2>PHASE in under three minutes</h2>
+      <p class="section-lead">
+        A narrated walk-through of the real-robot memory problem, perceptual motivation, cached readout interface, and results across five policy families.
+      </p>
+      <div class="video-stage">
+        <video controls playsinline preload="metadata" poster="assets/img/poster.jpg">
+          <source src="assets/videos/overview.mp4" type="video/mp4" />
+        </video>
+        <div class="video-caption">
+          <span><strong>Narrated Overview (2:51)</strong> &mdash; Real-robot rollouts, method intuition, and cross-host summary.</span>
+          <span>Audio &amp; subtitles included</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Real-Robot Interactive Rollout Theater -->
+  <section id="real-robot" class="band">
+    <div class="wrap">
+      <div class="kicker">Real-Robot Deployment</div>
+      <h2>The same view, divergent actions</h2>
+      <p class="section-lead">
+        A single <strong>PHASE-X-VLA</strong> policy trained jointly on 50 demonstrations per task (UFACTORY xArm7, Robotiq 2F-85, fixed head + wrist RGB).
+        In each paired task below, two episodes pass through an <em>identical visual state</em> where only past experience determines the right action.
+      </p>
+
+      <div class="task-tabs" role="tablist">
+        <button class="task-tab active" data-task="orange" role="tab" aria-selected="true">
+          Retrieve Orange <span class="tab-score">13/20</span>
+        </button>
+        <button class="task-tab" data-task="corn" role="tab" aria-selected="false">
+          Return Corn <span class="tab-score">18/20</span>
+        </button>
+        <button class="task-tab" data-task="flower" role="tab" aria-selected="false">
+          Transfer Flower <span class="tab-score">11/20</span>
+        </button>
+        <button class="task-tab" data-task="wipe" role="tab" aria-selected="false">
+          Wipe Table <span class="tab-score">16/20</span>
+        </button>
+      </div>
+
+      <div class="theater-card">
+        <!-- Task 1: Retrieve Orange -->
+        <div class="task-panel active" id="panel-orange" data-same-start="9.0" data-same-end="10.8">
+          <div class="theater-head">
+            <div>
+              <h3 class="theater-title">Retrieve Orange</h3>
+              <p class="theater-cue">Must remember: <em>which drawer hides the orange?</em> Both drawers close into the same view before the robot acts.</p>
+            </div>
+            <div class="theater-controls">
+              <button class="mini-btn" data-toggle-play="panel-orange">&#9646;&#9646; Pause</button>
+              <button class="mini-btn" onclick="syncTask('panel-orange')">&#8635; Sync &amp; Replay</button>
+            </div>
+          </div>
+          <div class="pair-grid">
+            <div class="clip-box">
+              <div class="clip-media">
+                <span class="policy-badge">PHASE-X-VLA</span>
+                <span class="speed-badge">1&times; &rarr; 3&times;</span>
+                <video muted playsinline controls preload="auto">
+                  <source src="assets/videos/orange_top.mp4" type="video/mp4" />
+                </video>
+              </div>
+              <div class="clip-meta">
+                <div class="clip-label">Case A &mdash; Orange hidden in the top drawer</div>
+                <div class="clip-steps">
+                  <span>Orange &rarr; top</span> &rsaquo;
+                  <span class="same-tag">Same closed view</span> &rsaquo;
+                  <span>Opens top drawer &amp; retrieves</span>
+                </div>
+              </div>
+            </div>
+            <div class="clip-box">
+              <div class="clip-media">
+                <span class="policy-badge">PHASE-X-VLA</span>
+                <span class="speed-badge">1&times; &rarr; 3&times;</span>
+                <video muted playsinline controls preload="auto">
+                  <source src="assets/videos/orange_bottom.mp4" type="video/mp4" />
+                </video>
+              </div>
+              <div class="clip-meta">
+                <div class="clip-label">Case B &mdash; Orange hidden in the bottom drawer</div>
+                <div class="clip-steps">
+                  <span>Orange &rarr; bottom</span> &rsaquo;
+                  <span class="same-tag">Same closed view</span> &rsaquo;
+                  <span>Opens bottom drawer &amp; retrieves</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Task 2: Return Corn -->
+        <div class="task-panel" id="panel-corn" data-same-start="8.7" data-same-end="10.3">
+          <div class="theater-head">
+            <div>
+              <h3 class="theater-title">Return Corn</h3>
+              <p class="theater-cue">Must remember: <em>which plate did the corn come from?</em> Once placed on the middle plate, both episodes look identical.</p>
+            </div>
+            <div class="theater-controls">
+              <button class="mini-btn" data-toggle-play="panel-corn">&#9646;&#9646; Pause</button>
+              <button class="mini-btn" onclick="syncTask('panel-corn')">&#8635; Sync &amp; Replay</button>
+            </div>
+          </div>
+          <div class="pair-grid">
+            <div class="clip-box">
+              <div class="clip-media">
+                <span class="policy-badge">PHASE-X-VLA</span>
+                <span class="speed-badge">3&times; speed</span>
+                <video muted playsinline controls preload="metadata">
+                  <source src="assets/videos/corn_left.mp4" type="video/mp4" />
+                </video>
+              </div>
+              <div class="clip-meta">
+                <div class="clip-label">Case A &mdash; Corn starts on the left plate</div>
+                <div class="clip-steps">
+                  <span>Left &rarr; middle</span> &rsaquo;
+                  <span class="same-tag">Same middle-plate view</span> &rsaquo;
+                  <span>Returns to left plate</span>
+                </div>
+              </div>
+            </div>
+            <div class="clip-box">
+              <div class="clip-media">
+                <span class="policy-badge">PHASE-X-VLA</span>
+                <span class="speed-badge">3&times; speed</span>
+                <video muted playsinline controls preload="metadata">
+                  <source src="assets/videos/corn_right.mp4" type="video/mp4" />
+                </video>
+              </div>
+              <div class="clip-meta">
+                <div class="clip-label">Case B &mdash; Corn starts on the right plate</div>
+                <div class="clip-steps">
+                  <span>Right &rarr; middle</span> &rsaquo;
+                  <span class="same-tag">Same middle-plate view</span> &rsaquo;
+                  <span>Returns to right plate</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Task 3: Transfer Flower -->
+        <div class="task-panel" id="panel-flower" data-same-start="11.8" data-same-end="13.4">
+          <div class="theater-head">
+            <div>
+              <h3 class="theater-title">Transfer Flower</h3>
+              <p class="theater-cue">Must remember: <em>which outer vase started with one flower?</em> After placing one flower in the middle vase, all three vases hold one flower each.</p>
+            </div>
+            <div class="theater-controls">
+              <button class="mini-btn" data-toggle-play="panel-flower">&#9646;&#9646; Pause</button>
+              <button class="mini-btn" onclick="syncTask('panel-flower')">&#8635; Sync &amp; Replay</button>
+            </div>
+          </div>
+          <div class="pair-grid">
+            <div class="clip-box">
+              <div class="clip-media">
+                <span class="policy-badge">PHASE-X-VLA</span>
+                <span class="speed-badge">3&times; speed</span>
+                <video muted playsinline controls preload="metadata">
+                  <source src="assets/videos/flower_left.mp4" type="video/mp4" />
+                </video>
+              </div>
+              <div class="clip-meta">
+                <div class="clip-label">Case A &mdash; Two flowers start in the left vase</div>
+                <div class="clip-steps">
+                  <span>Left &rarr; middle</span> &rsaquo;
+                  <span class="same-tag">Same 1&ndash;1&ndash;1 view</span> &rsaquo;
+                  <span>Transfers to right vase</span>
+                </div>
+              </div>
+            </div>
+            <div class="clip-box">
+              <div class="clip-media">
+                <span class="policy-badge">PHASE-X-VLA</span>
+                <span class="speed-badge">3&times; speed</span>
+                <video muted playsinline controls preload="metadata">
+                  <source src="assets/videos/flower_right.mp4" type="video/mp4" />
+                </video>
+              </div>
+              <div class="clip-meta">
+                <div class="clip-label">Case B &mdash; Two flowers start in the right vase</div>
+                <div class="clip-steps">
+                  <span>Right &rarr; middle</span> &rsaquo;
+                  <span class="same-tag">Same 1&ndash;1&ndash;1 view</span> &rsaquo;
+                  <span>Transfers to left vase</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Task 4: Wipe Table -->
+        <div class="task-panel" id="panel-wipe">
+          <div class="theater-head">
+            <div>
+              <h3 class="theater-title">Wipe Table</h3>
+              <p class="theater-cue">Must remember: <em>how many wipes have been completed?</em> Each stroke returns through the same tabletop appearance; the robot must stop after exactly three.</p>
+            </div>
+            <div class="theater-controls">
+              <button class="mini-btn" onclick="syncTask('panel-wipe')">&#8635; Replay</button>
+            </div>
+          </div>
+          <div class="pair-grid single">
+            <div class="clip-box">
+              <div class="clip-media">
+                <span class="policy-badge">PHASE-X-VLA</span>
+                <span class="speed-badge">2&times; speed</span>
+                <video muted loop playsinline controls preload="metadata">
+                  <source src="assets/videos/wipe_table.mp4" type="video/mp4" />
+                </video>
+              </div>
+              <div class="clip-meta">
+                <div class="clip-label">Grasp towel &rarr; three distinct back-and-forth wipes &rarr; release and stop</div>
+                <div class="clip-steps">
+                  <span>Grasp</span> &rsaquo;
+                  <span class="same-tag">Wipe 1</span> &rsaquo;
+                  <span class="same-tag">Wipe 2</span> &rsaquo;
+                  <span class="same-tag">Wipe 3</span> &rsaquo;
+                  <span>Stop &amp; release</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-Robot Scoreboard -->
+      <div class="scoreboard">
+        <div class="score-card">
+          <div class="score-card-title">Retrieve Orange</div>
+          <div class="bar-row"><span>X-VLA</span><div class="bar-track"><div class="bar-fill" style="width:30%"></div></div><span class="bar-num">6/20</span></div>
+          <div class="bar-row"><span>MemoryVLA</span><div class="bar-track"><div class="bar-fill mem" style="width:40%"></div></div><span class="bar-num">8/20</span></div>
+          <div class="bar-row ours"><span>PHASE</span><div class="bar-track"><div class="bar-fill ours" style="width:65%"></div></div><span class="bar-num">13/20</span></div>
+        </div>
+        <div class="score-card">
+          <div class="score-card-title">Wipe Table</div>
+          <div class="bar-row"><span>X-VLA</span><div class="bar-track"><div class="bar-fill" style="width:5%"></div></div><span class="bar-num">1/20</span></div>
+          <div class="bar-row"><span>MemoryVLA</span><div class="bar-track"><div class="bar-fill mem" style="width:45%"></div></div><span class="bar-num">9/20</span></div>
+          <div class="bar-row ours"><span>PHASE</span><div class="bar-track"><div class="bar-fill ours" style="width:80%"></div></div><span class="bar-num">16/20</span></div>
+        </div>
+        <div class="score-card">
+          <div class="score-card-title">Return Corn</div>
+          <div class="bar-row"><span>X-VLA</span><div class="bar-track"><div class="bar-fill" style="width:35%"></div></div><span class="bar-num">7/20</span></div>
+          <div class="bar-row"><span>MemoryVLA</span><div class="bar-track"><div class="bar-fill mem" style="width:65%"></div></div><span class="bar-num">13/20</span></div>
+          <div class="bar-row ours"><span>PHASE</span><div class="bar-track"><div class="bar-fill ours" style="width:90%"></div></div><span class="bar-num">18/20</span></div>
+        </div>
+        <div class="score-card">
+          <div class="score-card-title">Transfer Flower</div>
+          <div class="bar-row"><span>X-VLA</span><div class="bar-track"><div class="bar-fill" style="width:10%"></div></div><span class="bar-num">2/20</span></div>
+          <div class="bar-row"><span>MemoryVLA</span><div class="bar-track"><div class="bar-fill mem" style="width:25%"></div></div><span class="bar-num">5/20</span></div>
+          <div class="bar-row ours"><span>PHASE</span><div class="bar-track"><div class="bar-fill ours" style="width:55%"></div></div><span class="bar-num">11/20</span></div>
+        </div>
+        <div class="score-card avg">
+          <div class="score-card-title">4-Task Average</div>
+          <div class="bar-row"><span>X-VLA</span><div class="bar-track"><div class="bar-fill" style="width:20%"></div></div><span class="bar-num">20.0%</span></div>
+          <div class="bar-row"><span>MemoryVLA</span><div class="bar-track"><div class="bar-fill mem" style="width:43.8%"></div></div><span class="bar-num">43.8%</span></div>
+          <div class="bar-row ours"><span>PHASE</span><div class="bar-track"><div class="bar-fill ours" style="width:72.5%"></div></div><span class="bar-num">72.5%</span></div>
+        </div>
+      </div>
+
+      <details class="rollout-details">
+        <summary>View chronological frame-by-frame rollout strip (all 7 real-robot cases)</summary>
+        <img src="assets/img/rollouts.png" alt="Real-robot chronological rollout strip" class="zoomable" />
+      </details>
+    </div>
+  </section>
+
+  <!-- Method -->
+  <section id="method" class="band alt">
+    <div class="wrap">
+      <div class="kicker">Core Idea</div>
+      <h2>Memory as a context of perception</h2>
+      <p class="section-lead">
+        Inspired by one-shot perceptual learning in humans &mdash; where a single glimpse of a clear image reshapes how visual cortex encodes an ambiguous one &mdash;
+        <strong>PHASE</strong> injects history directly into a policy's visual tokens rather than redesigning the planner, backbone, or action head.
+      </p>
+
+      <div class="pillars">
+        <div class="pillar">
+          <div class="pillar-num">01 / INTERFACE</div>
+          <h3>Residual Visual Modulation</h3>
+          <p>A lightweight zero-initialized readout queries the past with the current frame and adds its residual directly to the host's native visual tokens. The host architecture stays completely intact.</p>
+        </div>
+        <div class="pillar">
+          <div class="pillar-num">02 / EFFICIENCY</div>
+          <h3>Decoupled Frozen Cache</h3>
+          <p>A frozen DINOv2 encoder writes every third frame once into a compact global-token cache. The policy's native visual encoder processes only the current frame and remains free to fine-tune or freeze.</p>
+        </div>
+        <div class="pillar">
+          <div class="pillar-num">03 / TRAINING</div>
+          <h3>One Stage, Zero Extra Labels</h3>
+          <p>Trained end-to-end in a single run with the host's own action objective &mdash; no keyframe annotations, no subgoal QA supervision, no auxiliary losses, and no multi-stage freezing schedule.</p>
+        </div>
+      </div>
+
+      <div class="fig-card">
+        <img src="assets/img/pipeline.png" alt="PHASE architecture and five embodied hosts" class="zoomable" />
+        <div class="fig-cap">
+          <strong>PHASE architecture.</strong> A frozen auxiliary encoder writes a compact history cache (one token per sampled past frame).
+          At each step, either a <em>broadcast</em> or <em>cross-attention</em> readout retrieves task-relevant history &mdash; or an RGB-only demonstration &mdash; and modulates the host's native visual tokens before fusion. Right: the exact same interface attaches to five distinct policy families (visuomotor, VLAs, and a video world action model).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Results & Analysis -->
+  <section id="results" class="band">
+    <div class="wrap">
+      <div class="kicker">Empirical Evidence</div>
+      <h2>One interface across five hosts &amp; three regimes</h2>
+      <p class="section-lead">
+        Every host is evaluated against the exact same architecture trained with the exact same recipe without the history readout.
+      </p>
+
+      <!-- Five-Host Dumbbell Chart -->
+      <div class="host-list">
+        <div class="host-header">
+          <h3>RMBench Memory Benchmark (9 tasks &times; 100 rollouts each)</h3>
+          <div class="legend">
+            <span><i class="swatch" style="background:#9BA3AE"></i>Host w/o PHASE</span>
+            <span><i class="swatch" style="background:var(--accent)"></i>With PHASE</span>
+          </div>
+        </div>
+
+        <div class="host-row">
+          <div class="host-name">PHASE-VM</div>
+          <div class="host-family">Visuomotor</div>
+          <div class="dumbbell">
+            <div class="dumbbell-rail">
+              <div class="dumbbell-span" style="left:14.8%;width:41.0%"></div>
+              <div class="dot-host" style="left:14.8%"></div>
+              <div class="dot-phase" style="left:55.8%"></div>
+            </div>
+          </div>
+          <div class="host-nums"><span class="from">14.8</span> &rarr; <span class="to">55.8%</span></div>
+        </div>
+
+        <div class="host-row">
+          <div class="host-name">PHASE-TurboVLA</div>
+          <div class="host-family">VLA &middot; 0.4B</div>
+          <div class="dumbbell">
+            <div class="dumbbell-rail">
+              <div class="dumbbell-span" style="left:4.3%;width:63.4%"></div>
+              <div class="dot-host" style="left:4.3%"></div>
+              <div class="dot-phase" style="left:67.7%"></div>
+            </div>
+          </div>
+          <div class="host-nums"><span class="from">4.3</span> &rarr; <span class="to">67.7%</span></div>
+        </div>
+
+        <div class="host-row">
+          <div class="host-name">PHASE-X-VLA</div>
+          <div class="host-family">VLA &middot; 1.0B</div>
+          <div class="dumbbell">
+            <div class="dumbbell-rail">
+              <div class="dumbbell-span" style="left:12.8%;width:45.4%"></div>
+              <div class="dot-host" style="left:12.8%"></div>
+              <div class="dot-phase" style="left:58.2%"></div>
+            </div>
+          </div>
+          <div class="host-nums"><span class="from">12.8</span> &rarr; <span class="to">58.2%</span></div>
+        </div>
+
+        <div class="host-row">
+          <div class="host-name">PHASE-QwenOFT</div>
+          <div class="host-family">VLA &middot; 4.1B</div>
+          <div class="dumbbell">
+            <div class="dumbbell-rail">
+              <div class="dumbbell-span" style="left:73.1%;width:4.0%"></div>
+              <div class="dot-host" style="left:73.1%"></div>
+              <div class="dot-phase" style="left:77.1%"></div>
+            </div>
+          </div>
+          <div class="host-nums"><span class="from">73.1</span> &rarr; <span class="to">77.1%</span></div>
+        </div>
+
+        <div class="host-row">
+          <div class="host-name">PHASE-OpenWAM</div>
+          <div class="host-family">WAM &middot; 6.1B</div>
+          <div class="dumbbell">
+            <div class="dumbbell-rail">
+              <div class="dumbbell-span" style="left:26.0%;width:35.6%"></div>
+              <div class="dot-host" style="left:26.0%"></div>
+              <div class="dot-phase" style="left:61.6%"></div>
+            </div>
+          </div>
+          <div class="host-nums"><span class="from">26.0</span> &rarr; <span class="to">61.6%</span></div>
+        </div>
+      </div>
+
+      <!-- Beyond Memory Benchmarks -->
+      <div class="two-col">
+        <div class="stat-card">
+          <h3>Standard Manipulation &mdash; RoboTwin 2.0 (50 tasks)</h3>
+          <p>History helps even on standard manipulation benchmarks: PHASE-X-VLA beats or ties X-VLA on 43 of 50 clean tasks and improves randomized generalization.</p>
+          <table class="mini-table">
+            <thead>
+              <tr><th>Method</th><th class="num">Clean</th><th class="num">Randomized</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>X-VLA (Leaderboard)</td><td class="num">68.0%</td><td class="num">21.0%</td></tr>
+              <tr class="ours-row">
+                <td>PHASE-X-VLA</td>
+                <td class="num">82.8%<span class="delta-pill">+14.8</span></td>
+                <td class="num">23.9%<span class="delta-pill">+2.9</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="stat-card">
+          <h3>In-Context Imitation &mdash; LIBERO-ICL (Unseen Tasks)</h3>
+          <p>Using the exact same readout to query one RGB-only demonstration (no states, actions, or traces) lifts unseen-task success by +51.6 points.</p>
+          <table class="mini-table">
+            <thead>
+              <tr><th>Method (Demo Modality)</th><th class="num">Unseen Avg.</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>X-VLA (instruction only)</td><td class="num">15.3%</td></tr>
+              <tr><td>ICRT (RGB + state + action)</td><td class="num">44.4%</td></tr>
+              <tr class="ours-row">
+                <td>PHASE (RGB demo only, history &rarr; demo)</td>
+                <td class="num">66.9%<span class="delta-pill">+51.6</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Mechanistic & Efficiency Figures -->
+      <div class="two-col">
+        <div class="fig-card">
+          <img src="assets/img/state.png" alt="State untangling and closed-loop history swap" class="zoomable" />
+          <div class="fig-cap">
+            <strong>Causal evidence that history reshapes perception.</strong>
+            (a&ndash;b) PHASE untangles recurring views along episode trajectories (last-tenth recurrence drops from 63% to 10%).
+            (c) <em>Closed-loop history swap</em>: from identical observations and inputs, swapping the cached history redirects the robot from its own mat (20/20) to the donor's mat (14/20, 0/20 original).
+          </div>
+        </div>
+        <div class="fig-card">
+          <img src="assets/img/analysis.png" alt="Design analysis and compute cost" class="zoomable" />
+          <div class="fig-cap">
+            <strong>Lightweight training &amp; constant-time deployment.</strong>
+            Caching the frozen history encoder reduces step slowdown from 92&times; (online trainable encoder) to 1.08&times; on X-VLA (1.21&times; on VM).
+            On an RTX 4090, action-chunk latency stays flat at 97 ms (+9 ms) from 1 s to 100 s into an episode (5.9 MiB cache at 3,000 steps).
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BibTeX -->
+  <section id="bibtex" class="band alt">
+    <div class="wrap narrow">
+      <div class="kicker">Citation</div>
+      <h2>BibTeX</h2>
+      <div class="bib-box">
+        <button class="copy-btn" id="copy-bib" onclick="copyBib()">Copy</button>
+        <pre id="bib-text">@article{yang2026phase,
+  title   = {PHASE: History-Aware Perception for Memory-Dependent Robot Manipulation},
+  author  = {Yang, Zhiwei and Hu, Qingda and Zhang, Wanruo and Wu, Bingqian and Yuan, Shanshuai and Huang, Hanwen and Niu, Bobin and Li, Zihan and Liu, Moyang and He, Ziwei and Zhao, Jieru and Ding, Wenchao},
+  journal = {arXiv preprint arXiv:2612.xxxxx},
+  year    = {2026}
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      PHASE &mdash; History-Aware Perception for Memory-Dependent Robot Manipulation &nbsp;&middot;&nbsp;
+      <a href="https://github.com/PHASE-Policy" target="_blank" rel="noopener">GitHub Organization</a>
+    </div>
+  </footer>
+
+  <!-- Click-to-zoom Lightbox -->
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightbox-img" src="" alt="Enlarged figure" />
+  </div>
+
+  <script>
+    // Frame-locked paired video synchronization (playbackRate micro-sync, zero seek storms)
+    const tabs = document.querySelectorAll('.task-tab');
+    const panels = document.querySelectorAll('.task-panel');
+
+    function whenReady(video) {
+      if (video.readyState >= 2) return Promise.resolve();
+      video.preload = 'auto';
+      video.load();
+      return new Promise(resolve => {
+        const done = () => {
+          video.removeEventListener('canplay', done);
+          video.removeEventListener('loadeddata', done);
+          resolve();
+        };
+        video.addEventListener('canplay', done, { once: true });
+        video.addEventListener('loadeddata', done, { once: true });
+      });
+    }
+
+    function updateToggleBtn(panel, playing) {
+      const btn = panel.querySelector('[data-toggle-play]');
+      if (!btn) return;
+      const state = playing ? 'playing' : 'paused';
+      if (btn.dataset.state === state) return;
+      btn.dataset.state = state;
+      btn.innerHTML = playing ? '&#9646;&#9646; Pause' : '&#9654; Play Pair';
+    }
+
+    function playPanelSynced(panel, resetToZero = true) {
+      const vids = Array.from(panel.querySelectorAll('video'));
+      if (!vids.length) return;
+      Promise.all(vids.map(whenReady)).then(() => {
+        if (!panel.classList.contains('active')) return;
+        if (panel._lock) panel._lock(450);
+        vids.forEach(v => {
+          v.pause();
+          v.playbackRate = 1.0;
+          if (resetToZero) v.currentTime = 0;
+        });
+        Promise.all(vids.map(v => v.play().catch(() => {}))).then(() => {
+          updateToggleBtn(panel, !vids[0].paused);
+        });
+      });
+    }
+
+    // Bind bidirectional lock for every paired panel
+    panels.forEach(panel => {
+      const vids = Array.from(panel.querySelectorAll('video'));
+      let lockUntil = 0;
+      let lastHardSeek = 0;
+      panel._lock = ms => { lockUntil = Math.max(lockUntil, performance.now() + ms); };
+
+      const toggleBtn = panel.querySelector('[data-toggle-play]');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          if (vids[0].paused) {
+            playPanelSynced(panel, false);
+          } else {
+            panel._lock(350);
+            vids.forEach(v => { v.pause(); v.playbackRate = 1.0; });
+            updateToggleBtn(panel, false);
+          }
+        });
+      }
+      if (vids.length !== 2) return;
+
+      const [v0, v1] = vids;
+      const boxes = panel.querySelectorAll('.clip-box');
+      const sameStart = parseFloat(panel.dataset.sameStart || '-1');
+      const sameEnd = parseFloat(panel.dataset.sameEnd || '-1');
+
+      function mirror(src, dst) {
+        src.addEventListener('play', () => {
+          if (performance.now() < lockUntil) return;
+          panel._lock(350);
+          dst.playbackRate = 1.0;
+          if (Math.abs(dst.currentTime - src.currentTime) > 0.25) dst.currentTime = src.currentTime;
+          if (dst.paused) dst.play().catch(() => {});
+          updateToggleBtn(panel, true);
+        });
+        src.addEventListener('pause', () => {
+          if (performance.now() < lockUntil || src.ended) return;
+          panel._lock(350);
+          if (!dst.paused) dst.pause();
+          dst.playbackRate = 1.0;
+          updateToggleBtn(panel, false);
+        });
+        src.addEventListener('seeked', () => {
+          if (performance.now() < lockUntil) return;
+          if (Math.abs(dst.currentTime - src.currentTime) > 0.15) {
+            panel._lock(350);
+            dst.currentTime = src.currentTime;
+          }
+        });
+      }
+      mirror(v0, v1);
+      mirror(v1, v0);
+
+      // Clean synchronized loop when master reaches end
+      v0.addEventListener('ended', () => {
+        if (!panel.classList.contains('active')) return;
+        playPanelSynced(panel, true);
+      });
+
+      // Smooth playbackRate drift guard (no hard-seek storms) + "same view" visual highlight
+      function tick() {
+        const now = performance.now();
+        if (panel.classList.contains('active') && !v0.paused && !v1.paused && !v0.seeking && !v1.seeking) {
+          if (now >= lockUntil) {
+            const drift = v0.currentTime - v1.currentTime;
+            if (Math.abs(drift) > 0.55 && now - lastHardSeek > 1200 && v1.readyState >= 2) {
+              lastHardSeek = now;
+              panel._lock(400);
+              v1.playbackRate = 1.0;
+              v1.currentTime = v0.currentTime;
+            } else if (drift > 0.04) {
+              v1.playbackRate = 1.05;
+            } else if (drift < -0.04) {
+              v1.playbackRate = 0.95;
+            } else if (v1.playbackRate !== 1.0) {
+              v1.playbackRate = 1.0;
+            }
+          }
+          const inSame = sameStart >= 0 && v0.currentTime >= sameStart && v0.currentTime <= sameEnd;
+          boxes.forEach(b => b.classList.toggle('in-same-view', inSame));
+        } else if (!panel.classList.contains('active')) {
+          if (v1.playbackRate !== 1.0) v1.playbackRate = 1.0;
+          boxes.forEach(b => b.classList.remove('in-same-view'));
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.task;
+        tabs.forEach(t => {
+          t.classList.toggle('active', t === tab);
+          t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+        });
+        panels.forEach(p => {
+          const isTarget = p.id === 'panel-' + target;
+          p.classList.toggle('active', isTarget);
+          if (isTarget) {
+            playPanelSynced(p, true);
+          } else {
+            if (p._lock) p._lock(350);
+            p.querySelectorAll('video').forEach(v => { v.pause(); v.playbackRate = 1.0; });
+            updateToggleBtn(p, false);
+          }
+        });
+      });
+    });
+
+    function syncTask(panelId) {
+      const panel = document.getElementById(panelId);
+      if (panel) playPanelSynced(panel, true);
+    }
+
+    // Start initial active panel synced once both clips are buffered
+    window.addEventListener('DOMContentLoaded', () => {
+      const initial = document.querySelector('.task-panel.active');
+      if (initial) playPanelSynced(initial, true);
+    });
+
+    // Lightbox for figures
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    document.querySelectorAll('.zoomable').forEach(img => {
+      img.addEventListener('click', () => {
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt;
+        lightbox.classList.add('open');
+      });
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') lightbox.classList.remove('open');
+    });
+
+    // BibTeX Copy
+    function copyBib() {
+      const text = document.getElementById('bib-text').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('copy-bib');
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+      });
+    }
+  </script>
+</body>
+</html>
